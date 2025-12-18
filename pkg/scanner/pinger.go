@@ -13,33 +13,44 @@ type Pinger interface {
 }
 
 type HybridPinger struct {
-	ForceTCP bool
+	Method string // "ICMP", "TCP", "UDP"
 }
 
 func NewHybridPinger() *HybridPinger {
-	return &HybridPinger{}
+	return &HybridPinger{
+		Method: "ICMP", // Default
+	}
 }
 
-// Ping tries ICMP first, falls back to TCP
+// Ping tries to ping based on the configure method
 func (p *HybridPinger) Ping(ip net.IP, timeout time.Duration) (time.Duration, int, error) {
-	if !p.ForceTCP {
-		// Try Privileged ICMP (Windows Admin / Linux Root)
-		rtt, ttl, err := p.icmpPing(ip, timeout, true)
+	if p.Method == "TCP" {
+		rtt, err := p.tcpPing(ip, timeout)
 		if err == nil {
-			return rtt, ttl, nil
+			return rtt, 0, nil
 		}
-
-		// Try Unprivileged ICMP (UDP-mode)
-		rtt, ttl, err = p.icmpPing(ip, timeout, false)
-		if err == nil {
-			return rtt, ttl, nil
-		}
+		return 0, 0, fmt.Errorf("tcp unreachable")
 	}
 
-	// Fallback to TCP on common ports
-	rtt, err := p.tcpPing(ip, timeout)
+	if p.Method == "UDP" {
+		// Fallback to unprivileged ICMP as "UDP" proxy for now logic
+		// or implement specific UDP packet logic later.
+		// For now, let's map "UDP" to unprivileged ICMP
+		rtt, ttl, err := p.icmpPing(ip, timeout, false)
+		if err == nil {
+			return rtt, ttl, nil
+		}
+		return 0, 0, fmt.Errorf("udp unreachable")
+	}
+
+	// Default ICMP (Hybrid approach: Privileged -> Unprivileged)
+	rtt, ttl, err := p.icmpPing(ip, timeout, true)
 	if err == nil {
-		return rtt, 0, nil // TTL 0 for TCP
+		return rtt, ttl, nil
+	}
+	rtt, ttl, err = p.icmpPing(ip, timeout, false)
+	if err == nil {
+		return rtt, ttl, nil
 	}
 
 	return 0, 0, fmt.Errorf("host unreachable")

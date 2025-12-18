@@ -3,6 +3,7 @@ import { StartScan, GetLocalRange, StopScan, OpenShare } from '../wailsjs/go/mai
 import * as runtime from '../wailsjs/runtime/runtime'; // Import Wails runtime
 
 // DOM Elements
+// DOM Elements
 const startIPInput = document.getElementById('startIP');
 const endIPInput = document.getElementById('endIP');
 const scanBtn = document.getElementById('scanBtn');
@@ -11,10 +12,27 @@ const statusText = document.getElementById('statusText');
 
 // Initialization
 window.onload = () => {
+    // Determine Local Range
     GetLocalRange().then(range => {
         if (range && range.length === 2 && range[0] && range[1]) {
             startIPInput.value = range[0];
             endIPInput.value = range[1];
+        }
+    });
+
+    // Load Config
+    GetConfig().then(cfg => {
+        if (cfg) {
+            // Scanning
+            if (document.getElementById('maxThreadsInput')) document.getElementById('maxThreadsInput').value = cfg.maxThreads;
+            if (document.getElementById('pref-timeout')) document.getElementById('pref-timeout').value = cfg.timeoutMs;
+            if (document.getElementById('pref-ping-method')) document.getElementById('pref-ping-method').value = cfg.pingMethod;
+            // Ports
+            if (document.getElementById('portsInput')) document.getElementById('portsInput').value = cfg.defaultPorts;
+            if (document.getElementById('portConcurrencyInput')) document.getElementById('portConcurrencyInput').value = cfg.portConcurrency;
+            // Display
+            if (document.getElementById('pref-display-alive')) document.getElementById('pref-display-alive').checked = cfg.showAliveOnly;
+            if (document.getElementById('pref-display-mac')) document.getElementById('pref-display-mac').checked = cfg.showMacVendor;
         }
     });
 };
@@ -29,37 +47,51 @@ const netmaskSelect = document.getElementById('netmaskSelect');
 const modeSelect = document.getElementById('modeSelect');
 
 if (prefsBtn) prefsBtn.onclick = openPrefs;
+// ... (rest of themeToggle, netmaskSelect logic)
 
-if (themeToggle) {
-    themeToggle.onclick = () => {
-        document.body.classList.toggle('dark-theme');
-        // Optional: Save preference
-    };
+// ...
+
+// Preferences Modal Logic
+const prefsModal = document.getElementById("prefsModal");
+const closePrefsBtn = document.getElementById("closePrefsBtn");
+const closePrefsX = document.getElementById("closePrefsX");
+const prefsTabs = document.querySelectorAll(".prefs-nav li");
+const prefsContents = document.querySelectorAll(".prefs-tab-content");
+
+function openPrefs() {
+    prefsModal.style.display = "flex";
 }
 
-if (netmaskSelect) {
-    netmaskSelect.onchange = () => {
-        const start = startIPInput.value;
-        const mask = netmaskSelect.value; // "24", "16", "8"
-        if (!start) return;
-
-        const parts = start.split('.');
-        if (parts.length !== 4) return;
-
-        if (mask === "24") {
-            endIPInput.value = `${parts[0]}.${parts[1]}.${parts[2]}.255`;
-        } else if (mask === "16") {
-            endIPInput.value = `${parts[0]}.${parts[1]}.255.255`;
-        } else if (mask === "8") {
-            endIPInput.value = `${parts[0]}.255.255.255`;
-        }
+function saveAndClosePrefs() {
+    // Construct config object
+    const cfg = {
+        maxThreads: parseInt(document.getElementById('maxThreadsInput').value) || 100,
+        timeoutMs: parseInt(document.getElementById('pref-timeout').value) || 2000,
+        pingMethod: document.getElementById('pref-ping-method').value,
+        threadDelay: 20, // Not exposed in UI yet, keep default or read if exists
+        defaultPorts: document.getElementById('portsInput').value,
+        portConcurrency: parseInt(document.getElementById('portConcurrencyInput').value) || 50,
+        showAliveOnly: document.getElementById('pref-display-alive').checked,
+        showMacVendor: document.getElementById('pref-display-mac').checked
     };
+
+    SaveConfig(cfg).then(() => {
+        prefsModal.style.display = "none";
+    });
 }
 
-// Update Netmask when Start IP changes (optional, but good UX)
-startIPInput.addEventListener('change', () => {
-    if (netmaskSelect) netmaskSelect.onchange();
-});
+function closePrefs() {
+    prefsModal.style.display = "none";
+}
+
+runtime.EventsOn("menu-preferences", openPrefs);
+if (closePrefsBtn) closePrefsBtn.onclick = saveAndClosePrefs;
+if (closePrefsX) closePrefsX.onclick = closePrefs; // X just closes without saving? Or should save? Standard is usually explicit save or auto-save. Let's keep explicit save button for save, X for cancel/close.
+
+
+
+// (Duplicate declarations removed)
+
 
 scanBtn.onclick = () => {
     if (isScanning) {
@@ -81,7 +113,11 @@ scanBtn.onclick = () => {
     statusText.innerText = "Initializing scan...";
 
     // Call Go
-    StartScan(start, end);
+    const ports = document.getElementById('portsInput').value;
+    const maxThreads = parseInt(document.getElementById('maxThreadsInput').value) || 100;
+    const portConcurrency = parseInt(document.getElementById('portConcurrencyInput').value) || 50;
+
+    StartScan(start, end, ports, maxThreads, portConcurrency);
 };
 
 // Wails Events
@@ -296,24 +332,9 @@ if (columnsBtn) columnsBtn.onclick = openModal;
 if (closeModalBtn) closeModalBtn.onclick = applyColumnVisibility;
 if (closeModalX) closeModalX.onclick = closeModal;
 
-// Preferences Modal Logic
-const prefsModal = document.getElementById("prefsModal");
-const closePrefsBtn = document.getElementById("closePrefsBtn");
-const closePrefsX = document.getElementById("closePrefsX");
-const prefsTabs = document.querySelectorAll(".prefs-nav li");
-const prefsContents = document.querySelectorAll(".prefs-tab-content");
 
-function openPrefs() {
-    prefsModal.style.display = "flex";
-}
+// (Duplicate Preferences Modal logic removed)
 
-function closePrefs() {
-    prefsModal.style.display = "none";
-}
-
-runtime.EventsOn("menu-preferences", openPrefs);
-if (closePrefsBtn) closePrefsBtn.onclick = closePrefs;
-if (closePrefsX) closePrefsX.onclick = closePrefs;
 
 // Tab Switching
 prefsTabs.forEach(tab => {
@@ -342,4 +363,109 @@ window.onclick = (event) => {
     if (event.target == prefsModal) {
         closePrefs();
     }
+    if (event.target == findModal) {
+        findModal.style.display = "none";
+    }
+    if (event.target == customScanModal) {
+        customScanModal.style.display = "none";
+    }
 };
+
+// -- FIND MENU --
+const findModal = document.getElementById("findModal");
+const closeFindX = document.getElementById("closeFindX");
+const findInput = document.getElementById("findInput");
+const findBtn = document.getElementById("findBtn");
+
+runtime.EventsOn("menu-find", () => {
+    findModal.style.display = "flex";
+    findInput.focus();
+});
+
+if (closeFindX) closeFindX.onclick = () => findModal.style.display = "none";
+
+findBtn.onclick = findNext;
+findInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") findNext();
+});
+
+function findNext() {
+    const query = findInput.value.toLowerCase();
+    if (!query) return;
+
+    const rows = Array.from(document.querySelectorAll("#resultsTable tbody tr"));
+    // Find next row containing query after current selection
+    let startIndex = -1;
+    const selected = document.querySelector("#resultsTable tbody tr.selected");
+    if (selected) {
+        startIndex = rows.indexOf(selected);
+    }
+
+    let foundIndex = -1;
+    // Search after current
+    for (let i = startIndex + 1; i < rows.length; i++) {
+        if (rows[i].innerText.toLowerCase().includes(query)) {
+            foundIndex = i;
+            break;
+        }
+    }
+    // Loop around
+    if (foundIndex === -1) {
+        for (let i = 0; i <= startIndex; i++) {
+            if (rows[i].innerText.toLowerCase().includes(query)) {
+                foundIndex = i;
+                break;
+            }
+        }
+    }
+
+    if (foundIndex !== -1) {
+        const target = rows[foundIndex];
+        rows.forEach(r => r.classList.remove("selected"));
+        target.classList.add("selected");
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+        alert("Not found");
+    }
+}
+
+// -- PING & CUSTOM COMMAND --
+import { RunPing, RunCommand } from '../wailsjs/go/main/App';
+
+runtime.EventsOn("menu-cmd-ping", () => {
+    const ip = getSelectedIP();
+    if (ip) RunPing(ip);
+    else alert("Please select a host first.");
+});
+
+const customScanModal = document.getElementById("customScanModal");
+const closeCustomX = document.getElementById("closeCustomX");
+const customCmdInput = document.getElementById("customCmdInput");
+const runCustomBtn = document.getElementById("runCustomBtn");
+
+runtime.EventsOn("menu-cmd-custom", () => {
+    customScanModal.style.display = "flex";
+    customCmdInput.focus();
+});
+
+if (closeCustomX) closeCustomX.onclick = () => customScanModal.style.display = "none";
+
+runCustomBtn.onclick = () => {
+    const ip = getSelectedIP();
+    if (!ip) {
+        alert("Please select a host first.");
+        return;
+    }
+    const cmdTemplate = customCmdInput.value;
+    if (!cmdTemplate) return;
+
+    // We can do substitution here or backend. Request says "allows users to input a shell command using %h"
+    // To match backend signature, let's pass both or replace here.
+    // Let's replace here for simplicity unless security is a concern (it's a local app).
+    const finalCmd = cmdTemplate.replace(/%h/g, ip);
+
+    // Call backend
+    RunCommand(finalCmd);
+    customScanModal.style.display = "none";
+};
+

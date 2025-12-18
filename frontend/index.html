@@ -152,7 +152,8 @@
                                             </div>
                                             <div class="form-group">
                                                 <label>Max Threads</label>
-                                                <input type="number" value="100" class="styled-input">
+                                                <input id="maxThreadsInput" type="number" value="100"
+                                                    class="styled-input">
                                                 <small>Maximum concurrent scanning threads.</small>
                                             </div>
                                         </div>
@@ -162,34 +163,101 @@
                                         <h4>Pinging Strategy</h4>
                                         <div class="form-group">
                                             <label>Pinging Method</label>
-                                            <select class="styled-input">
-                                                <option>Windows ICMP (Standard)</option>
-                                                <option>UDP Packet</option>
-                                                <option>TCP Port Probe</option>
+                                            <select id="pref-ping-method" class="styled-input">
+                                                <option value="ICMP">Windows ICMP (Standard)</option>
+                                                <option value="UDP">UDP Packet</option>
+                                                <option value="TCP">TCP Port Probe</option>
                                             </select>
                                         </div>
                                         <div class="form-row">
                                             <div class="form-group">
                                                 <label>Ping Probes</label>
-                                                <input type="number" value="3" class="styled-input">
+                                                <input id="pref-ping-probes" type="number" value="3"
+                                                    class="styled-input">
                                             </div>
                                             <div class="form-group">
                                                 <label>Timeout (ms)</label>
-                                                <input type="number" value="2000" class="styled-input">
+                                                <input id="pref-timeout" type="number" value="2000"
+                                                    class="styled-input">
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                                 <!-- Other tabs placeholders -->
-                                <div id="tab-ports" class="prefs-tab-content" style="display:none;">Ports Settings...
+                                <div id="tab-ports" class="prefs-tab-content" style="display:none;">
+                                    <div class="prefs-section">
+                                        <h4>Port Selection</h4>
+                                        <div class="form-group">
+                                            <label>Ports to Scan</label>
+                                            <textarea id="portsInput" class="styled-input" rows="3"
+                                                placeholder="e.g. 80, 443, 8000-8080">80, 443, 8080</textarea>
+                                            <small>Comma separated list of ports or ranges.</small>
+                                        </div>
+                                    </div>
+                                    <div class="prefs-section">
+                                        <h4>Performance</h4>
+                                        <div class="form-group">
+                                            <label>Port Concurrency</label>
+                                            <input id="portConcurrencyInput" type="number" value="50"
+                                                class="styled-input">
+                                            <small>Max concurrent socket connections per host.</small>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div id="tab-display" class="prefs-tab-content" style="display:none;">Display
-                                    Settings...</div>
+                                <div id="tab-display" class="prefs-tab-content" style="display:none;">
+                                    <div class="prefs-section">
+                                        <h4>Display Options</h4>
+                                        <div class="form-group checkbox-group">
+                                            <label><input id="pref-display-alive" type="checkbox"> Show only responding
+                                                hosts</label>
+                                        </div>
+                                        <div class="form-group checkbox-group">
+                                            <label><input id="pref-display-mac" type="checkbox" checked> Show MAC
+                                                vendor</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             <div class="modal-footer">
                                 <button id="closePrefsBtn" class="primary-btn">Save Changes</button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Find Modal -->
+            <div id="findModal" class="modal" style="display:none;">
+                <div class="modal-content" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h3>Find Host</h3>
+                        <span id="closeFindX" class="close">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Search Query</label>
+                            <input id="findInput" type="text" class="styled-input" placeholder="IP, Hostname, or Port">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="findBtn" class="primary-btn">Find Next</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Custom Command Modal -->
+            <div id="customScanModal" class="modal" style="display:none;">
+                <div class="modal-content" style="max-width: 500px;">
+                    <div class="modal-header">
+                        <h3>Run Custom Command</h3>
+                        <span id="closeCustomX" class="close">&times;</span>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>Command (Use %h for IP)</label>
+                            <input id="customCmdInput" type="text" class="styled-input" placeholder="e.g. ping -t %h">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="runCustomBtn" class="primary-btn">Run</button>
                     </div>
                 </div>
             </div>

@@ -10,10 +10,26 @@ export function OpenShare(arg1) {
   return window['go']['main']['App']['OpenShare'](arg1);
 }
 
-export function StartScan(arg1, arg2) {
-  return window['go']['main']['App']['StartScan'](arg1, arg2);
+export function StartScan(arg1, arg2, arg3, arg4, arg5) {
+  return window['go']['main']['App']['StartScan'](arg1, arg2, arg3, arg4, arg5);
 }
 
 export function StopScan() {
   return window['go']['main']['App']['StopScan']();
+}
+
+export function RunPing(arg1) {
+  return window['go']['main']['App']['RunPing'](arg1);
+}
+
+export function RunCommand(arg1) {
+  return window['go']['main']['App']['RunCommand'](arg1);
+}
+
+export function GetConfig() {
+  return window['go']['main']['App']['GetConfig']();
+}
+
+export function SaveConfig(arg1) {
+  return window['go']['main']['App']['SaveConfig'](arg1);
 }

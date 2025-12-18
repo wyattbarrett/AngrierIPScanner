@@ -28,10 +28,17 @@ func NewScanner() *Scanner {
 	}
 }
 
+// Configure sets the pinger method
+func (s *Scanner) Configure(pingMethod string) {
+	if hp, ok := s.Pinger.(*HybridPinger); ok {
+		hp.Method = pingMethod
+	}
+}
+
 // ScanRange scans the given range and sends results to the callback.
 // It runs concurrently with the specified concurrency level.
 // It respects the provided context for cancellation.
-func (s *Scanner) ScanRange(ctx context.Context, startIP, endIP string, concurrency int, callback func(ScanResult)) error {
+func (s *Scanner) ScanRange(ctx context.Context, startIP, endIP string, ports []int, ipConcurrency int, portConcurrency int, timeout time.Duration, callback func(ScanResult)) error {
 	start := net.ParseIP(startIP)
 	end := net.ParseIP(endIP)
 
@@ -40,11 +47,11 @@ func (s *Scanner) ScanRange(ctx context.Context, startIP, endIP string, concurre
 	}
 
 	// Job channel
-	ipChan := make(chan net.IP, concurrency)
+	ipChan := make(chan net.IP, ipConcurrency)
 	var wg sync.WaitGroup
 
 	// Worker pool
-	for i := 0; i < concurrency; i++ {
+	for i := 0; i < ipConcurrency; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -53,7 +60,7 @@ func (s *Scanner) ScanRange(ctx context.Context, startIP, endIP string, concurre
 				case <-ctx.Done():
 					return
 				default:
-					s.scanIP(ip, callback)
+					s.scanIP(ip, ports, portConcurrency, timeout, callback)
 				}
 			}
 		}()
@@ -94,14 +101,14 @@ func (s *Scanner) ScanRange(ctx context.Context, startIP, endIP string, concurre
 	return nil
 }
 
-func (s *Scanner) scanIP(ip net.IP, callback func(ScanResult)) {
-	latency, _, err := s.Pinger.Ping(ip, 2*time.Second) // 2s timeout
+func (s *Scanner) scanIP(ip net.IP, ports []int, portConcurrency int, timeout time.Duration, callback func(ScanResult)) {
+	latency, _, err := s.Pinger.Ping(ip, timeout)
 	isUp := err == nil
 
 	latStr := ""
 	macAddr := "[n/a]"
 	macVendor := ""
-	ports := "[n/a]"
+	portsStr := "[n/a]"
 	hostname := "[n/a]"
 
 	if isUp {
@@ -115,7 +122,16 @@ func (s *Scanner) scanIP(ip net.IP, callback func(ScanResult)) {
 		}
 
 		// Ports
-		ports = ScanPorts(ip.String())
+		// Use a reasonable timeout for ports (e.g. half of ping timeout or fixed?)
+		// Let's use 500ms or derived.
+		portTimeout := 500 * time.Millisecond
+		if timeout < portTimeout {
+			portTimeout = timeout
+		}
+		portsStr = ScanPorts(ip.String(), ports, portConcurrency, portTimeout)
+		if portsStr == "" {
+			portsStr = "[n/a]"
+		}
 
 		// Hostname resolution
 		names, _ := net.LookupAddr(ip.String())
@@ -131,7 +147,7 @@ func (s *Scanner) scanIP(ip net.IP, callback func(ScanResult)) {
 		Hostname:  hostname,
 		Latency:   latStr,
 		TTL:       "N/A",
-		Ports:     ports,
+		Ports:     portsStr,
 		MacAddr:   macAddr,
 		MacVendor: macVendor,
 		IsUp:      isUp,

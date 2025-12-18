@@ -1,0 +1,76 @@
+# Sample OUI Database (manuf format)
+00:00:00        Xerox             Xerox Corporation
+00:00:0C        Cisco             Cisco Systems, Inc
+00:00:5E        ICANN             ICANN, IANA Department
+00:01:42        Cisco             Cisco Systems, Inc
+00:01:6C        Foxconn           Foxconn
+00:0C:29        VMware            VMware, Inc.
+00:15:5D        Microsoft         Microsoft Corporation
+00:1A:11        Google            Google, Inc.
+00:1B:63        Apple             Apple Inc.
+00:1D:09        Dell              Dell Inc
+00:1E:67        Intel             Intel Corporate
+00:21:70        Dell              Dell Inc
+00:23:7D        HP                Hewlett Packard
+00:24:8C        Asus              ASUSTek COMPUTER INC.
+00:25:22        ASRock            ASRock
+00:25:90        SuperMicro        Super Micro Computer, Inc.
+00:50:56        VMware            VMware, Inc.
+02:42:AC        Docker            Docker
+08:00:27        Cadmus            PCS Systemtechnik GmbH (VirtualBox)
+10:BF:67        Amazon            Amazon Technologies Inc.
+18:66:DA        Dell              Dell Inc.
+24:A4:3C        Ubiquiti          Ubiquiti Inc.
+2C:54:91        Google            Google, Inc.
+2C:F0:5D        Google            Google, Inc.
+30:9C:23        Micro-Star        Micro-Star INTL CO., LTD.
+34:97:F6        Asus              ASUSTek COMPUTER INC.
+3C:D9:2B        HP                Hewlett Packard
+40:16:7E        Apple             Apple Inc.
+40:8D:5C        Giga-Byte         GIGA-BYTE TECHNOLOGY CO.,LTD.
+48:2C:6A        HP                Hewlett Packard
+48:4D:7E        Dell              Dell Inc.
+48:57:DD        Facebook          Facebook
+48:DF:37        Apple             Apple Inc.
+50:46:5D        Asus              ASUSTek COMPUTER INC.
+50:9A:4C        Ubiquiti          Ubiquiti Inc.
+54:60:09        Google            Google, Inc.
+54:E1:AD        Apple             Apple Inc.
+58:F3:9C        Apple             Apple Inc.
+60:03:08        Apple             Apple Inc.
+60:45:CB        Apple             Apple Inc.
+64:62:66        IEEE              IEEE Registration Authority
+74:83:C2        Ubiquiti          Ubiquiti Inc.
+74:D4:35        Giga-Byte         GIGA-BYTE TECHNOLOGY CO.,LTD.
+80:FA:5B        Clever            Clever Unlimited
+8C:85:90        Apple             Apple Inc.
+90:2B:34        Giga-Byte         GIGA-BYTE TECHNOLOGY CO.,LTD.
+90:B1:1C        Del               Dell Inc.
+94:10:3E        TP-Link           TP-Link Technologies Co., Ltd.
+98:01:A7        Intel             Intel Corporate
+A0:36:9F        Intel             Intel Corporate
+A4:2B:B0        Samsung           Samsung Electronics Co.,Ltd
+A4:C3:F0        Broadcom          Broadcom
+AC:22:0B        Google            Google, Inc.
+B0:6E:BF        Apple             Apple Inc.
+B4:10:7B        TexasInst         Texas Instruments
+B4:2E:99        Netgear           Netgear
+B4:FB:E4        Nest              Nest Labs Inc.
+B8:27:EB        Raspberry         Raspberry Pi Foundation
+BC:54:36        Dell              Dell Inc.
+C0:CB:38        Hyper-V           Microsoft Corporation
+C4:3D:1A        Intel             Intel Corporate
+C8:1F:66        Dell              Dell Inc.
+CC:2D:E0        Cisco             Cisco Systems, Inc
+D0:50:99        ASRock            ASRock
+D4:83:04        Samsung           Samsung Electronics Co.,Ltd
+D8:50:E6        Asus              ASUSTek COMPUTER INC.
+DC:A6:32        Raspberry         Raspberry Pi Trading Ltd
+E0:D5:5E        Giga-Byte         GIGA-BYTE TECHNOLOGY CO.,LTD.
+E4:5F:01        Raspberry         Raspberry Pi Foundation
+E8:40:F2        Google            Google, Inc.
+EC:08:6B        TP-Link           TP-Link Technologies Co., Ltd.
+F0:18:98        Apple             Apple Inc.
+F4:0F:24        Apple             Apple Inc.
+F8:ff:c2        Apple             Apple Inc.
+FC:AA:14        Giga-Byte         GIGA-BYTE TECHNOLOGY CO.,LTD.
